@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riuma Stock — Stok Barang Super Sederhana untuk UMKM</title>
+  <meta name="description" content="Aplikasi pencatatan stok barang super sederhana untuk UMKM. Tinggal scan barcode, masukkan jumlah, stok otomatis terhitung rapi tanpa ribet.">
+  
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  
+  <!-- Phosphor Icons CDN -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+  
+  <!-- Html5-QRCode for Universal Camera Barcode Scanning -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- App Container -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <i class="ph-bold ph-package"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Riuma Stock</span>
+            <span class="brand-tag">Stok Sederhana</span>
+          </div>
+        </div>
+        <button class="mobile-close-btn" id="closeSidebarBtn" aria-label="Tutup menu">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+
+      <!-- Quick Scan Hero Button in Sidebar -->
+      <div class="sidebar-cta">
+        <button class="btn btn-primary btn-scan-hero" id="sidebarScanBtn">
+          <i class="ph-bold ph-scan"></i>
+          <span>Scan Barcode Kilat</span>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">MENU UTAMA</div>
+        <a href="#dashboard" class="nav-item active" data-page="dashboard">
+          <i class="ph-bold ph-squares-four"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#produk" class="nav-item" data-page="produk">
+          <i class="ph-bold ph-tag"></i>
+          <span>Produk</span>
+          <span class="badge" id="navProductCount">0</span>
+        </a>
+        <a href="#stok-masuk" class="nav-item" data-page="stok-masuk">
+          <i class="ph-bold ph-arrow-circle-down-right"></i>
+          <span>Stok Masuk</span>
+        </a>
+        <a href="#stok-keluar" class="nav-item" data-page="stok-keluar">
+          <i class="ph-bold ph-arrow-circle-up-right"></i>
+          <span>Stok Keluar</span>
+        </a>
+        <a href="#riwayat" class="nav-item" data-page="riwayat">
+          <i class="ph-bold ph-clock-counter-clockwise"></i>
+          <span>Riwayat Mutasi</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="#pengaturan" class="nav-item" data-page="pengaturan">
+          <i class="ph-bold ph-gear-six"></i>
+          <span>Pengaturan & Data</span>
+        </a>
+        <div class="app-meta">
+          <span>v1.0.0 • 100% Offline Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Sidebar Backdrop for mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="openSidebarBtn" aria-label="Buka menu">
+            <i class="ph-bold ph-list"></i>
+          </button>
+          <div class="page-title-wrap">
+            <h1 class="page-heading" id="currentPageHeading">Dashboard</h1>
+            <p class="page-subheading" id="currentPageSubheading">Ringkasan stok barang Anda hari ini</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="btn btn-outline btn-sm" id="topbarScanBtn">
+            <i class="ph-bold ph-scan"></i>
+            <span>Scan Cepat</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="topbarAddProductBtn">
+            <i class="ph-bold ph-plus"></i>
+            <span>Tambah Produk</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <div class="page-container">
+        
+        <!-- ================= PAGE 1: DASHBOARD ================= -->
+        <section class="page-section active" id="page-dashboard">
+          
+          <!-- Banner Hero Scan -->
+          <div class="scan-banner">
+            <div class="scan-banner-content">
+              <div class="scan-banner-badge">
+                <i class="ph-fill ph-lightning"></i> Fitur Andalan
+              </div>
+              <h2 class="scan-banner-title">Scan Barcode → Pilih Masuk/Keluar → Selesai</h2>
+              <p class="scan-banner-desc">Tidak perlu navigasi rumit. Cukup scan barcode dengan kamera ponsel atau barcode scanner USB, lalu perbarui stok dalam 3 detik!</p>
+              <div class="scan-banner-actions">
+                <button class="btn btn-white btn-lg" id="heroScanBtn">
+                  <i class="ph-bold ph-barcode"></i>
+                  <span>Buka Scanner Barcode</span>
+                </button>
+                <button class="btn btn-ghost-white btn-lg" id="heroAddQuickBtn">
+                  <i class="ph-bold ph-plus-circle"></i>
+                  <span>+ Produk Baru</span>
+                </button>
+              </div>
+            </div>
+            <div class="scan-banner-illustration">
+              <i class="ph-duotone ph-scan"></i>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon icon-blue">
+                <i class="ph-bold ph-package"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Total Produk</span>
+                <span class="stat-value" id="statTotalProducts">0</span>
+                <span class="stat-caption">item terdaftar di stok</span>
+              </div>
+            </div>
+
+            <div class="stat-card stat-card-warning" id="cardStokMenipis" style="cursor: pointer;">
+              <div class="stat-icon icon-amber">
+                <i class="ph-bold ph-warning-circle"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Stok Menipis</span>
+                <span class="stat-value text-amber" id="statLowStockCount">0</span>
+                <span class="stat-caption">perlu segera ditambah</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon icon-emerald">
+                <i class="ph-bold ph-arrow-down-left"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Stok Masuk Hari Ini</span>
+                <span class="stat-value text-emerald" id="statStockInToday">+0</span>
+                <span class="stat-caption">pcs barang diterima</span>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon icon-rose">
+                <i class="ph-bold ph-arrow-up-right"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">Stok Keluar Hari Ini</span>
+                <span class="stat-value text-rose" id="statStockOutToday">-0</span>
+                <span class="stat-caption">pcs barang keluar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two Columns: Low Stock Alert & Recent Activity -->
+          <div class="dashboard-grid">
+            
+            <!-- Left: Low Stock Warning Box -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="status-indicator status-warning"></span>
+                  <h3 class="panel-title">Peringatan Stok Menipis</h3>
+                </div>
+                <span class="badge badge-warning" id="badgeLowStockCount">0 Item</span>
+              </div>
+              <div class="panel-body p-0">
+                <div class="low-stock-list" id="dashboardLowStockList">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Recent Mutations -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <span class="status-indicator status-info"></span>
+                  <h3 class="panel-title">Aktivitas Stok Terkini</h3>
+                </div>
+                <a href="#riwayat" class="panel-link nav-shortcut" data-target="riwayat">Lihat Semua →</a>
+              </div>
+              <div class="panel-body p-0">
+                <div class="timeline-list" id="dashboardRecentList">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= PAGE 2: PRODUK ================= -->
+        <section class="page-section" id="page-produk">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-input-wrap">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="productSearchInput" placeholder="Cari nama barang atau scan barcode..." autocomplete="off">
+                <button class="clear-search-btn" id="clearProductSearch" title="Hapus pencarian">
+                  <i class="ph ph-x"></i>
+                </button>
+              </div>
+
+              <div class="filter-select-wrap">
+                <select id="productCategoryFilter" aria-label="Filter Kategori">
+                  <option value="ALL">Semua Kategori</option>
+                  <!-- Populated dynamically -->
+                </select>
+              </div>
+
+              <div class="filter-toggle-wrap">
+                <label class="toggle-pill">
+                  <input type="checkbox" id="filterLowStockOnly">
+                  <span><i class="ph-bold ph-warning"></i> Hanya Stok Menipis</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="toolbar-right">
+              <button class="btn btn-outline" id="btnExportProductsCsv">
+                <i class="ph-bold ph-download-simple"></i>
+                <span>Export CSV</span>
+              </button>
+              <button class="btn btn-primary" id="openAddProductModalBtn">
+                <i class="ph-bold ph-plus"></i>
+                <span>Tambah Produk</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Product Table Panel -->
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table" id="productsTable">
+                <thead>
+                  <tr>
+                    <th>Barcode</th>
+                    <th>Nama Produk</th>
+                    <th>Kategori</th>
+                    <th>Satuan</th>
+                    <th class="text-right">Stok Saat Ini</th>
+                    <th class="text-center">Min. Stok</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-right">Aksi Cepat</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="productsTableFooter">
+              <span id="productSummaryText">Menampilkan 0 produk</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 3: STOK MASUK ================= -->
+        <section class="page-section" id="page-stok-masuk">
+          <div class="form-container-compact">
+            <div class="panel">
+              <div class="panel-header border-b">
+                <div class="panel-title-wrap">
+                  <div class="icon-circle icon-circle-emerald">
+                    <i class="ph-bold ph-arrow-circle-down-right"></i>
+                  </div>
+                  <div>
+                    <h3 class="panel-title">Catat Stok Masuk (Barang Bertambah)</h3>
+                    <p class="panel-subtitle">Gunakan untuk pembelian baru dari supplier, kulakan, retur, atau hasil produksi.</p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="formStokMasuk" class="panel-body">
+                
+                <!-- Product Selector & Barcode Scanner -->
+                <div class="form-group">
+                  <label for="stokMasukProductSelect" class="form-label required">Pilih Produk</label>
+                  <div class="input-with-action">
+                    <select id="stokMasukProductSelect" class="form-select" required>
+                      <option value="">-- Pilih Produk --</option>
+                      <!-- Options by JS -->
+                    </select>
+                    <button type="button" class="btn btn-secondary btn-icon-only" id="btnScanForStokMasuk" title="Scan Barcode Produk">
+                      <i class="ph-bold ph-barcode"></i>
+                    </button>
+                  </div>
+                  <span class="form-hint">Bisa dipilih langsung dari daftar atau klik ikon barcode untuk scan.</span>
+                </div>
+
+                <!-- Live Stock Preview Card -->
+                <div class="stock-calc-preview" id="previewMasukBox" style="display: none;">
+                  <div class="calc-card">
+                    <div class="calc-item">
+                      <span class="calc-label">Stok Saat Ini</span>
+                      <span class="calc-val" id="masukPrevStock">0</span>
+                    </div>
+                    <div class="calc-op text-emerald">+</div>
+                    <div class="calc-item">
+                      <span class="calc-label">Jumlah Masuk</span>
+                      <span class="calc-val text-emerald" id="masukAddStock">0</span>
+                    </div>
+                    <div class="calc-op">=</div>
+                    <div class="calc-item">
+                      <span class="calc-label">Stok Akhir</span>
+                      <span class="calc-val font-bold" id="masukFinalStock">0</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quantity & Quick Add Buttons -->
+                <div class="form-group">
+                  <label for="masukQtyInput" class="form-label required">Jumlah Masuk</label>
+                  <div class="qty-input-row">
+                    <button type="button" class="btn-step" id="masukMinus1">-1</button>
+                    <input type="number" id="masukQtyInput" class="form-input qty-input" min="1" step="1" placeholder="0" required value="1">
+                    <button type="button" class="btn-step" id="masukPlus1">+1</button>
+                  </div>
+                  
+                  <div class="quick-pill-group">
+                    <span class="pill-label">Pintasan:</span>
+                    <button type="button" class="btn-pill" data-target="masuk" data-add="5">+5</button>
+                    <button type="button" class="btn-pill" data-target="masuk" data-add="10">+10</button>
+                    <button type="button" class="btn-pill" data-target="masuk" data-add="24">+24 (1 Karton)</button>
+                    <button type="button" class="btn-pill" data-target="masuk" data-add="50">+50</button>
+                    <button type="button" class="btn-pill" data-target="masuk" data-add="100">+100</button>
+                  </div>
+                </div>
+
+                <!-- Notes / Reason -->
+                <div class="form-group">
+                  <label for="masukNoteInput" class="form-label">Keterangan / Sumber Barang</label>
+                  <input type="text" id="masukNoteInput" class="form-input" placeholder="Contoh: Kulakan dari Agen Makmur / Pembelian Grosir">
+                  
+                  <div class="quick-suggestions">
+                    <button type="button" class="btn-tag" data-input="masukNoteInput">Kulakan Agen</button>
+                    <button type="button" class="btn-tag" data-input="masukNoteInput">Pembelian Supplier</button>
+                    <button type="button" class="btn-tag" data-input="masukNoteInput">Retur Pelanggan</button>
+                    <button type="button" class="btn-tag" data-input="masukNoteInput">Stok Awal Tambahan</button>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary" id="btnResetStokMasuk">Batal</button>
+                  <button type="submit" class="btn btn-emerald btn-lg">
+                    <i class="ph-bold ph-plus-circle"></i>
+                    <span>SIMPAN STOK MASUK</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 4: STOK KELUAR ================= -->
+        <section class="page-section" id="page-stok-keluar">
+          <div class="form-container-compact">
+            <div class="panel">
+              <div class="panel-header border-b">
+                <div class="panel-title-wrap">
+                  <div class="icon-circle icon-circle-rose">
+                    <i class="ph-bold ph-arrow-circle-up-right"></i>
+                  </div>
+                  <div>
+                    <h3 class="panel-title">Catat Stok Keluar (Barang Berkurang)</h3>
+                    <p class="panel-subtitle">Gunakan untuk barang terjual, pemakaian sendiri, barang rusak/expired, atau sampel.</p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="formStokKeluar" class="panel-body">
+                
+                <!-- Product Selector & Barcode Scanner -->
+                <div class="form-group">
+                  <label for="stokKeluarProductSelect" class="form-label required">Pilih Produk</label>
+                  <div class="input-with-action">
+                    <select id="stokKeluarProductSelect" class="form-select" required>
+                      <option value="">-- Pilih Produk --</option>
+                      <!-- Options by JS -->
+                    </select>
+                    <button type="button" class="btn btn-secondary btn-icon-only" id="btnScanForStokKeluar" title="Scan Barcode Produk">
+                      <i class="ph-bold ph-barcode"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Stock Preview Card -->
+                <div class="stock-calc-preview" id="previewKeluarBox" style="display: none;">
+                  <div class="calc-card">
+                    <div class="calc-item">
+                      <span class="calc-label">Stok Saat Ini</span>
+                      <span class="calc-val" id="keluarPrevStock">0</span>
+                    </div>
+                    <div class="calc-op text-rose">-</div>
+                    <div class="calc-item">
+                      <span class="calc-label">Jumlah Keluar</span>
+                      <span class="calc-val text-rose" id="keluarSubStock">0</span>
+                    </div>
+                    <div class="calc-op">=</div>
+                    <div class="calc-item">
+                      <span class="calc-label">Sisa Stok</span>
+                      <span class="calc-val font-bold" id="keluarFinalStock">0</span>
+                    </div>
+                  </div>
+                  <div class="stock-warning-alert" id="keluarWarningAlert" style="display: none;">
+                    <i class="ph-bold ph-warning"></i>
+                    <span>Peringatan: Jumlah keluar melebihi stok yang tersedia!</span>
+                  </div>
+                </div>
+
+                <!-- Quantity & Quick Remove Buttons -->
+                <div class="form-group">
+                  <label for="keluarQtyInput" class="form-label required">Jumlah Keluar</label>
+                  <div class="qty-input-row">
+                    <button type="button" class="btn-step" id="keluarMinus1">-1</button>
+                    <input type="number" id="keluarQtyInput" class="form-input qty-input" min="1" step="1" placeholder="0" required value="1">
+                    <button type="button" class="btn-step" id="keluarPlus1">+1</button>
+                  </div>
+                  
+                  <div class="quick-pill-group">
+                    <span class="pill-label">Pintasan:</span>
+                    <button type="button" class="btn-pill" data-target="keluar" data-add="1">-1</button>
+                    <button type="button" class="btn-pill" data-target="keluar" data-add="3">-3</button>
+                    <button type="button" class="btn-pill" data-target="keluar" data-add="5">-5</button>
+                    <button type="button" class="btn-pill" data-target="keluar" data-add="10">-10</button>
+                    <button type="button" class="btn-pill" data-target="keluar" data-add="20">-20</button>
+                  </div>
+                </div>
+
+                <!-- Notes / Reason -->
+                <div class="form-group">
+                  <label for="keluarNoteInput" class="form-label">Alasan Stok Keluar</label>
+                  <input type="text" id="keluarNoteInput" class="form-input" placeholder="Contoh: Terjual ke pelanggan / Barang rusak saat pengiriman">
+                  
+                  <div class="quick-suggestions">
+                    <button type="button" class="btn-tag" data-input="keluarNoteInput">Terjual Kasir / Toko</button>
+                    <button type="button" class="btn-tag" data-input="keluarNoteInput">Barang Rusak / Bocor</button>
+                    <button type="button" class="btn-tag" data-input="keluarNoteInput">Kedaluwarsa / Expired</button>
+                    <button type="button" class="btn-tag" data-input="keluarNoteInput">Dipakai Sendiri / Toko</button>
+                    <button type="button" class="btn-tag" data-input="keluarNoteInput">Sampel Promosi</button>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary" id="btnResetStokKeluar">Batal</button>
+                  <button type="submit" class="btn btn-rose btn-lg" id="btnSubmitStokKeluar">
+                    <i class="ph-bold ph-minus-circle"></i>
+                    <span>KURANGI STOK SEKARANG</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 5: RIWAYAT MUTASI ================= -->
+        <section class="page-section" id="page-riwayat">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-input-wrap">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="historySearchInput" placeholder="Cari nama barang atau keterangan...">
+              </div>
+
+              <div class="filter-select-wrap">
+                <select id="historyTypeFilter" aria-label="Filter Jenis Mutasi">
+                  <option value="ALL">Semua Jenis Mutasi</option>
+                  <option value="IN">Stok Masuk (+)</option>
+                  <option value="OUT">Stok Keluar (-)</option>
+                  <option value="INITIAL">Stok Awal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toolbar-right">
+              <button class="btn btn-outline" id="btnExportHistoryCsv">
+                <i class="ph-bold ph-download-simple"></i>
+                <span>Download Riwayat CSV</span>
+              </button>
+              <button class="btn btn-secondary" id="btnPrintHistory">
+                <i class="ph-bold ph-printer"></i>
+                <span>Cetak</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="table-responsive">
+              <table class="data-table" id="historyTable">
+                <thead>
+                  <tr>
+                    <th>Waktu & Tanggal</th>
+                    <th>Nama Produk</th>
+                    <th>Jenis</th>
+                    <th class="text-right">Perubahan</th>
+                    <th class="text-center">Stok Awal → Akhir</th>
+                    <th>Keterangan / Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="historyTableFooter">
+              <span id="historySummaryText">Menampilkan 0 riwayat transaksi</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= PAGE 6: PENGATURAN & DATA ================= -->
+        <section class="page-section" id="page-pengaturan">
+          <div class="settings-grid">
+            
+            <!-- App Info Card -->
+            <div class="panel">
+              <div class="panel-header border-b">
+                <h3 class="panel-title">Tentang Riuma Stock</h3>
+              </div>
+              <div class="panel-body">
+                <div class="about-card">
+                  <div class="about-logo">
+                    <i class="ph-bold ph-package"></i>
+                  </div>
+                  <div>
+                    <h4>Riuma Stock</h4>
+                    <p class="text-muted">Aplikasi stok super sederhana untuk UMKM, warung kelontong, reseller, laundry, dan gudang kecil.</p>
+                    <p class="font-mono text-sm mt-2">Prinsip: <strong>Catat barang → stok otomatis dihitung → scan barcode → selesai.</strong></p>
+                  </div>
+                </div>
+
+                <div class="settings-form mt-4">
+                  <div class="form-check-row">
+                    <div>
+                      <span class="font-semibold block">Suara Beep Scanner</span>
+                      <span class="text-muted text-sm">Bunyikan nada saat barcode berhasil dipindai atau stok tersimpan.</span>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="settingSoundToggle" checked>
+                      <span class="slider round"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Management Card -->
+            <div class="panel">
+              <div class="panel-header border-b">
+                <h3 class="panel-title">Cadangan & Pemulihan Data</h3>
+              </div>
+              <div class="panel-body">
+                <p class="text-muted mb-4">Semua data Riuma Stock disimpan langsung secara aman di browser perangkat ini (Local Storage) tanpa perlu server.</p>
+                
+                <div class="data-actions-list">
+                  <div class="data-action-item">
+                    <div>
+                      <span class="action-name">Backup Semua Data (JSON)</span>
+                      <span class="action-desc">Unduh berkas cadangan berisi seluruh produk dan riwayat mutasi.</span>
+                    </div>
+                    <button class="btn btn-outline" id="btnBackupData">
+                      <i class="ph-bold ph-export"></i> Backup
+                    </button>
+                  </div>
+
+                  <div class="data-action-item">
+                    <div>
+                      <span class="action-name">Restore Data (JSON)</span>
+                      <span class="action-desc">Pulihkan data dari berkas backup yang sebelumnya diunduh.</span>
+                    </div>
+                    <label class="btn btn-outline cursor-pointer">
+                      <i class="ph-bold ph-upload"></i> Restore
+                      <input type="file" id="restoreFileInput" accept=".json" style="display: none;">
+                    </label>
+                  </div>
+
+                  <div class="data-action-item">
+                    <div>
+                      <span class="action-name">Muat Ulang Data Contoh UMKM</span>
+                      <span class="action-desc">Isi ulang data simulasi lengkap (Aqua, Teh Botol, Indomie, Roti, dll).</span>
+                    </div>
+                    <button class="btn btn-secondary" id="btnLoadSampleData">
+                      <i class="ph-bold ph-arrows-clockwise"></i> Muat Data Contoh
+                    </button>
+                  </div>
+
+                  <div class="data-action-item border-danger">
+                    <div>
+                      <span class="action-name text-rose">Reset Kosongkan Semua Data</span>
+                      <span class="action-desc">Hapus seluruh produk dan riwayat transaksi secara permanen.</span>
+                    </div>
+                    <button class="btn btn-danger-outline" id="btnResetAllData">
+                      <i class="ph-bold ph-trash"></i> Reset Data
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= UNIVERSAL BARCODE SCANNER MODAL (HERO FEATURE) ================= -->
+  <div class="modal-backdrop" id="scannerModalBackdrop">
+    <div class="modal modal-lg" id="scannerModal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <i class="ph-bold ph-scan text-primary"></i>
+          <div>
+            <h3 class="modal-title">Scan Barcode Kilat</h3>
+            <p class="modal-subtitle">Arahkan barcode ke kamera atau masukkan nomor barcode langsung.</p>
+          </div>
+        </div>
+        <button class="btn-close" id="btnCloseScannerModal" aria-label="Tutup scanner">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- Step 1: Scanner Viewport -->
+        <div id="scannerSection" class="scanner-section">
+          
+          <!-- Camera Feed Container -->
+          <div class="camera-viewport-wrap">
+            <div id="cameraReader" class="camera-reader"></div>
+            <div class="camera-overlay-laser" id="cameraLaser"></div>
+          </div>
+
+          <!-- Camera Controls & Status -->
+          <div class="camera-controls">
+            <button class="btn btn-sm btn-secondary" id="btnToggleCamera">
+              <i class="ph-bold ph-camera"></i> <span id="cameraToggleLabel">Buka Kamera</span>
+            </button>
+            <div class="camera-status-text" id="cameraStatusText">Kamera siap diaktifkan</div>
+          </div>
+
+          <!-- Manual / Barcode Gun Input -->
+          <div class="manual-barcode-wrap">
+            <div class="manual-input-box">
+              <i class="ph ph-barcode"></i>
+              <input type="text" id="manualBarcodeInput" placeholder="Ketik barcode atau tembak pakai barcode scanner USB..." autocomplete="off">
+              <button class="btn btn-primary" id="btnSubmitManualBarcode">Cari</button>
+            </div>
+            
+            <!-- Quick Demo Pills for easy testing -->
+            <div class="demo-barcodes">
+              <span class="demo-label">Uji Coba Cepat:</span>
+              <button type="button" class="btn-demo-code" data-code="8992753000101">Aqua 600ml</button>
+              <button type="button" class="btn-demo-code" data-code="8991001100202">Teh Botol Sosro</button>
+              <button type="button" class="btn-demo-code" data-code="8998866200303">Indomie Goreng</button>
+              <button type="button" class="btn-demo-code" data-code="8995544100404">Roti Coklat</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Instant Product Stock Action Card (Shows after scan) -->
+        <div id="scanProductResult" class="scan-result-card" style="display: none;">
+          
+          <div class="result-header">
+            <div class="result-item-info">
+              <span class="result-barcode-tag" id="resBarcode">8992753000101</span>
+              <h2 class="result-name" id="resName">Aqua 600ml</h2>
+              <span class="result-category" id="resCategory">Minuman • Botol</span>
+            </div>
+            <div class="result-stock-badge">
+              <span class="stock-label">Stok Saat Ini</span>
+              <span class="stock-number" id="resCurrentStock">118</span>
+              <span class="stock-unit" id="resUnit">pcs</span>
+            </div>
+          </div>
+
+          <!-- Mode Toggle: Masuk (+) vs Keluar (-) -->
+          <div class="action-mode-selector">
+            <button type="button" class="mode-btn mode-in active" id="btnModeIn">
+              <i class="ph-bold ph-plus-circle"></i>
+              <span>+ STOK MASUK</span>
+            </button>
+            <button type="button" class="mode-btn mode-out" id="btnModeOut">
+              <i class="ph-bold ph-minus-circle"></i>
+              <span>- STOK KELUAR</span>
+            </button>
+          </div>
+
+          <!-- Quantity Inputs & Presets -->
+          <div class="quick-qty-container">
+            <label class="form-label" id="scanQtyLabel">Jumlah Masuk:</label>
+            <div class="qty-stepper-box">
+              <button type="button" class="btn-step" id="scanStepMinus">-1</button>
+              <input type="number" id="scanQtyValue" class="form-input text-center font-bold" min="1" step="1" value="1">
+              <button type="button" class="btn-step" id="scanStepPlus">+1</button>
+            </div>
+
+            <!-- Quick Add/Remove Buttons -->
+            <div class="scan-pill-grid">
+              <button type="button" class="btn-quick-val" data-val="1">+1</button>
+              <button type="button" class="btn-quick-val" data-val="5">+5</button>
+              <button type="button" class="btn-quick-val" data-val="10">+10</button>
+              <button type="button" class="btn-quick-val" data-val="20">+20</button>
+              <button type="button" class="btn-quick-val" data-val="50">+50</button>
+            </div>
+          </div>
+
+          <!-- Note / Reason -->
+          <div class="scan-note-box">
+            <input type="text" id="scanNoteValue" class="form-input" placeholder="Keterangan (opsional)">
+          </div>
+
+          <!-- Projected Stock Calculation -->
+          <div class="projected-stock-bar">
+            <span>Stok setelah diproses:</span>
+            <span class="projected-value" id="resProjectedStock">119 pcs</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="result-actions">
+            <button type="button" class="btn btn-secondary" id="btnScanAgain">
+              <i class="ph-bold ph-arrow-left"></i> Scan Lain
+            </button>
+            <button type="button" class="btn btn-primary btn-lg" id="btnConfirmScanAction">
+              <i class="ph-bold ph-check"></i>
+              <span id="confirmScanActionLabel">SIMPAN STOK</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Not Found State -->
+        <div id="scanNotFound" class="scan-not-found" style="display: none;">
+          <div class="not-found-icon">
+            <i class="ph-bold ph-barcode text-amber"></i>
+          </div>
+          <h3>Barcode Tidak Ditemukan</h3>
+          <p>Barcode <strong id="notFoundBarcode">000000</strong> belum terdaftar di sistem Riuma Stock.</p>
+          <div class="not-found-actions">
+            <button class="btn btn-secondary" id="btnTryScanAgain">Scan Ulang</button>
+            <button class="btn btn-primary" id="btnQuickRegisterFromScan">
+              <i class="ph-bold ph-plus"></i> Daftarkan Sebagai Produk Baru
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT PRODUCT MODAL ================= -->
+  <div class="modal-backdrop" id="productModalBackdrop">
+    <div class="modal" id="productModal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <i class="ph-bold ph-package text-primary"></i>
+          <div>
+            <h3 class="modal-title" id="productModalTitle">Tambah Produk Baru</h3>
+            <p class="modal-subtitle">Isi data produk barang dagangan Anda</p>
+          </div>
+        </div>
+        <button class="btn-close" id="btnCloseProductModal" aria-label="Tutup modal">
+          <i class="ph ph-x"></i>
+        </button>
+      </div>
+
+      <form id="productForm" class="modal-body">
+        <input type="hidden" id="editProductId">
+
+        <div class="form-group">
+          <label for="prodNameInput" class="form-label required">Nama Produk</label>
+          <input type="text" id="prodNameInput" class="form-input" placeholder="Contoh: Aqua 600ml / Teh Botol / Roti Coklat" required>
+        </div>
+
+        <div class="form-group">
+          <label for="prodBarcodeInput" class="form-label">
+            Barcode <span class="text-muted text-xs">(Opsional - bisa dikosongkan jika produk tanpa barcode)</span>
+          </label>
+          <div class="input-with-action">
+            <input type="text" id="prodBarcodeInput" class="form-input font-mono" placeholder="Scan atau ketik angka barcode...">
+            <button type="button" class="btn btn-secondary" id="btnGenerateBarcode" title="Buat Barcode Otomatis">
+              <i class="ph-bold ph-sparkle"></i> Buat Acak
+            </button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="prodCategoryInput" class="form-label">Kategori</label>
+            <input type="text" id="prodCategoryInput" class="form-input" list="categoryDatalist" placeholder="Minuman, Makanan, Sembako, dll">
+            <datalist id="categoryDatalist">
+              <option value="Minuman">
+              <option value="Makanan">
+              <option value="Sembako">
+              <option value="Snack & Roti">
+              <option value="Bahan Pokok">
+              <option value="Kebersihan">
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="prodUnitInput" class="form-label">Satuan</label>
+            <input type="text" id="prodUnitInput" class="form-input" list="unitDatalist" placeholder="pcs, botol, pack, dus" value="pcs">
+            <datalist id="unitDatalist">
+              <option value="pcs">
+              <option value="botol">
+              <option value="pack">
+              <option value="renceng">
+              <option value="dus">
+              <option value="karton">
+              <option value="kg">
+              <option value="sachet">
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group" id="groupInitialStock">
+            <label for="prodInitialStockInput" class="form-label required">Stok Awal</label>
+            <input type="number" id="prodInitialStockInput" class="form-input font-bold" min="0" step="1" value="0" required>
+            <span class="form-hint">Jumlah stok fisik saat ini di toko/gudang.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="prodMinStockInput" class="form-label required">Batas Minimum Stok</label>
+            <input type="number" id="prodMinStockInput" class="form-input font-bold" min="0" step="1" value="5" required>
+            <span class="form-hint">Aplikasi akan memberi tanda peringatan jika stok ≤ angka ini.</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelProductModal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveProduct">
+            <i class="ph-bold ph-floppy-disk"></i>
+            <span>Simpan Produk</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Audio elements for feedback sound (synthesized with Web Audio API fallback) -->
+  <script src="app.js"></script>
+</body>
+</html>
